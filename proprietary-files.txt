@@ -2687,15 +2687,15 @@ vendor/lib64/vendor.yft.hardware.sensorcali@2.0.so
 # hardware-facing ELF
 vendor/lib64/vendor.yft.hardware.tinylcd@1.0.so
 # partition properties
-vendor/odm/etc/build.prop;EXTRACT_ONLY
+odm/etc/build.prop:vendor/odm/etc/build.prop;EXTRACT_ONLY
 # VINTF manifest; assembled from vintf/manifest_dsds.xml via ODM_MANIFEST_FILES
-vendor/odm/etc/vintf/manifest_dsds.xml;EXTRACT_ONLY
+odm/etc/vintf/manifest_dsds.xml:vendor/odm/etc/vintf/manifest_dsds.xml;EXTRACT_ONLY
 # VINTF manifest
-vendor/odm/etc/vintf/manifest_qsqs.xml;EXTRACT_ONLY
+odm/etc/vintf/manifest_qsqs.xml:vendor/odm/etc/vintf/manifest_qsqs.xml;EXTRACT_ONLY
 # VINTF manifest
-vendor/odm/etc/vintf/manifest_ss.xml;EXTRACT_ONLY
+odm/etc/vintf/manifest_ss.xml:vendor/odm/etc/vintf/manifest_ss.xml;EXTRACT_ONLY
 # VINTF manifest
-vendor/odm/etc/vintf/manifest_tsts.xml;EXTRACT_ONLY
+odm/etc/vintf/manifest_tsts.xml:vendor/odm/etc/vintf/manifest_tsts.xml;EXTRACT_ONLY
 # partition properties
 vendor/ro.prop
 

@@ -4,8 +4,11 @@
 #
 """Extract GQ5012BF1 proprietary files with LineageOS extract-utils."""
 
+import os
 from hashlib import sha256
 from pathlib import Path
+
+import extract_utils.module as extract_utils_module
 
 from extract_utils.fixups_blob import (
     blob_fixup,
@@ -84,6 +87,43 @@ module = ExtractUtilsModule(
     namespace_imports=namespace_imports,
     check_elf=False,
 )
+
+
+def _write_thermovue_apk_filegroup(ctx, packages_ctx):
+    """device/ulefone/gq5012bf1/thermovue repacks this stock APK as ThermoVue.
+
+    setup-makefiles has no module type for a raw APK input, and Soong fails at
+    bootstrap if the filegroup is missing.
+    """
+    ctx.bp_out.write(
+        "\n"
+        "// Input of device/ulefone/gq5012bf1/thermovue, which repacks it as ThermoVue.\n"
+        "filegroup {\n"
+        '    name: "M170infisens-apk",\n'
+        '    srcs: ["proprietary/system/app/M170infisens/M170infisens.apk"],\n'
+        "}\n"
+    )
+
+
+module.proprietary_files[0].add_post_makefile_generation_fn(
+    _write_thermovue_apk_filegroup
+)
+
+# Before extracting, extract-utils empties vendor/ulefone/gq5012bf1. Keep what
+# it does not generate: README.md (tracked) and factory/ (the stock prebuilt
+# images and ramdisk modules from tools/extract-factory-images.sh, gitignored).
+_KEEP_IN_VENDOR_DIR = {"README.md", "factory"}
+_remove_dir_contents = extract_utils_module.remove_dir_contents
+
+
+def _remove_dir_contents_keep(dir_path, preserve=None):
+    preserve = set(preserve or ())
+    if os.path.realpath(dir_path) == os.path.realpath(module.vendor_path):
+        preserve |= _KEEP_IN_VENDOR_DIR
+    _remove_dir_contents(dir_path, preserve)
+
+
+extract_utils_module.remove_dir_contents = _remove_dir_contents_keep
 
 if __name__ == "__main__":
     utils = ExtractUtils.device(module)
