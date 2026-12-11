@@ -21,9 +21,13 @@ LineageOS 24.0 / Android 17 device tree for the **Ulefone Armor 29 Pro Thermal**
 
 ```bash
 source build/envsetup.sh
-lunch lineage_gq5012bf1-cp2a-userdebug
+export LIEPPOS_FLAVOR=vanilla   # or personal / semi (vendor/lieppos)
+lunch lineage_gq5012bf1 cp2a userdebug
 mka bacon
 ```
+
+Android 17 lunch takes product, release and variant as separate arguments; the
+old single `lineage_gq5012bf1-cp2a-userdebug` form is rejected.
 
 `cp2a` is the Android 17 release used by the current LineageOS 24.0 platform
 checkout. The old `ap2a` lunch choice was removed because that release config is
@@ -42,6 +46,26 @@ Extraction uses the standard LineageOS `extract-utils` framework:
 ```
 
 `setup-makefiles.py` regenerates the vendor makefiles without re-extracting.
+
+### Stock partition images (`factory/`)
+
+The stock `vendor`, `vendor_dlkm`, `odm_dlkm` and `system_dlkm` images ship
+unmodified (`BOARD_PREBUILT_*IMAGE`), and `vendor_boot` takes its first-stage
+kernel modules from the stock vendor ramdisk. These are stock payload, kept in
+the gitignored `vendor/ulefone/gq5012bf1/factory/`. Create it from a stock dump
+(raw `super` plus a stock `vendor_boot`, e.g. mtkclient `rl` output):
+
+```bash
+m lpunpack unpack_bootimg
+device/ulefone/gq5012bf1/tools/extract-factory-images.sh <super.bin> <vendor_boot_a.bin>
+```
+
+The script checks the result against `tools/factory-images.sha256` (stock
+GQ5012BF1_EEA_V20).
+
+Why prebuilts: a rebuilt vendor drops the MediaTek vendor SELinux policy and
+hundreds of stock files, and a rebuilt `system_dlkm` is empty (no GKI modules:
+no rfkill, so no cfg80211/WiFi, Bluetooth, NFC or zram).
 
 The `android_vendor_ulefone_gq5012bf1` checkout owns the generated
 `Android.bp`, `Android.mk`, `BoardConfigVendor.mk` and
@@ -64,14 +88,15 @@ those paths are requested from `device.mk`.
   `COMPATIBLE` against the stock vendor metadata.
 - `PRODUCT_EXTRA_VNDK_VERSIONS := 34` keeps the v34 prebuilt snapshot available
   for the preserved Android 15 vendor ELF closure.
-- Targeted Soong builds are blocked in the current platform checkout by a
-  missing `build/soong/config/main.star` (`soong bootstrap failed`). The
-  extracted vendor payload is also absent from the vendor repository by policy.
-- The full-ROM vendor image is **not** runtime-validated. The stock vendor
-  SELinux policy is an Android 14 prebuilt; rebuilding the vendor partition
-  from AOSP plus the device policy would drop the MediaTek service policy and
-  file contexts until MediaTek sepolicy sources are available. Do not flash a
-  rebuilt vendor image.
+- Full builds work on a fresh LineageOS 24.0 sync (`mka bacon`).
+  `build/soong/config/main.star` is only needed for siso/RBE.
+- The vendor partition is the stock image (see "Stock partition images"). The
+  stock vendor SELinux policy is an Android 14 prebuilt; a vendor rebuilt from
+  AOSP plus the device policy drops the MediaTek service policy and file
+  contexts, so the build no longer produces one.
+- Verified on hardware 2026-12-11 (LieppOS 24.0 vanilla on the original boot
+  chain, super flashed): boot, SELinux enforcing, WiFi, Bluetooth, zram,
+  cameras, KernelSU (LKM), stock recovery.
 - The C51 source vibrator HAL remains disabled. The stock
   `vendor.vibrator-default` service, init rc and VINTF fragment are preserved.
 
@@ -117,6 +142,34 @@ Known limitations:
   optional; see `LieppOS_kernel/build/co5300-probe-fix/README.md`). The
   vendor_dlkm partition is not built by this tree: reflash it with the
   fixed module after restoring any older vendor_dlkm backup.
+
+## Deployment
+
+Flash **only `super`** (bootloader fastboot: `fastboot flash super super.img`)
+and keep the device's own boot chain: `boot`, `init_boot`, `vendor_boot`,
+`dtbo` and `vbmeta*` (stock, vbmeta flags 3). The OTA zip
+(`lineage-*.zip`) also carries this tree's boot chain, so **do not sideload it**
+yet:
+
+- `init_boot` and the recovery ramdisk must be the same Android version. The
+  tree's A17 `init_boot` with the stock (A15) recovery panics init
+  (`Attempted to kill init!`); the stock A15 `init_boot` with this tree's A17
+  Lineage recovery gives a black screen.
+- This tree's `vendor_boot` boots Android (first-stage modules from
+  `factory/`, `tcpc_mt6375` ordered before `mt6375-charger` to avoid a
+  charger/Type-C NULL dereference panic with USB power present), but its
+  Lineage recovery does not come up with those modules loaded (black screen,
+  nothing on USB). Unresolved.
+- First data wipe from fastboot: use the tree-built `fastboot -w` (with
+  `out/host/linux-x86/bin` first in `PATH`; distro `make_f2fs` fails), then
+  `fastboot erase metadata` (the bootloader reports no size for it).
+- Enter recovery for tests only with `adb reboot recovery` (one-shot).
+  `fastboot reboot recovery` writes a persistent boot-recovery command into
+  `misc`; with a broken recovery the device then only comes back via BROM
+  (mtkclient, write `misc` from a backup).
+- The bootloader reports `unlocked: yes` even though Android shows a locked,
+  green state. The device's key-combo "fastboot" is fastbootd (recovery), which
+  cannot flash `init_boot_a`; use `fastboot reboot bootloader` first.
 
 ## Related repositories
 
