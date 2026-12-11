@@ -19,6 +19,11 @@ LineageOS 24.0 / Android 17 device tree for the **Ulefone Armor 29 Pro Thermal**
 
 ## Build
 
+**[BUILDING.md](BUILDING.md)** is the full step-by-step guide: source,
+stock dump, extracting everything that is not in Git, patches, build,
+flashing, rescue and release notes. Short version, with the blobs and
+`factory/` already in place:
+
 ```bash
 source build/envsetup.sh
 export LIEPPOS_FLAVOR=vanilla   # or personal / semi (vendor/lieppos)
@@ -38,13 +43,14 @@ marked `disallow_lunch_use` on this platform.
 Extraction uses the standard LineageOS `extract-utils` framework:
 
 ```bash
-# from a device with the stock ROM
-./extract-files.py adb
-
-# or from extracted stock partitions
-./extract-files.py <path to extracted stock partitions>
+# from a directory holding only super.img (a raw stock super dump, or a link to one)
+./extract-files.py <dump dir>
 ```
 
+The result is checked against `tools/proprietary-payload.sha256` (stock
+GQ5012BF1_EEA_V20, 2970 files); see BUILDING.md §4. The dump's `system` must be
+stock (not a GSI). `extract-files.py` keeps `factory/` and the vendor README
+and writes the `M170infisens-apk` filegroup that `thermovue/` needs.
 `setup-makefiles.py` regenerates the vendor makefiles without re-extracting.
 
 ### Stock partition images (`factory/`)
