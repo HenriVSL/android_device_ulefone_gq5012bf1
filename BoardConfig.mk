@@ -167,6 +167,24 @@ BOARD_SUPPRESS_SECURE_ERASE := true
 # Stock GQ5012BF1 uses LZ4 ramdisks.
 BOARD_RAMDISK_USE_LZ4 := true
 
+# First-stage kernel modules for vendor_boot: the stock V20 vendor ramdisk set
+# (196 modules, UFS/storage, display, ...) with its stock load lists, matching
+# the prebuilt kernel. Without them the vendor ramdisk holds only the fstabs,
+# first-stage init cannot reach storage and the device resets after the
+# orange-state screen (seen on hardware 2026-12-11).
+# One deliberate change from the stock lists: tcpc_mt6375 loads before
+# mt6375-charger. The charger's power-ready work otherwise races the Type-C
+# controller probe, passes a NULL tcpc device to register_tcp_dev_notifier and
+# panics the kernel with USB power present (hit in recovery mode, 2026-12-11).
+# The .ko files are stock payload: tools/extract-factory-images.sh puts them in
+# the gitignored vendor/ulefone/gq5012bf1/factory/; only the load lists are here.
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := \
+    $(wildcard vendor/ulefone/gq5012bf1/factory/vendor_ramdisk_modules/*.ko)
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := \
+    $(strip $(shell cat $(DEVICE_PATH)/prebuilt/vendor_ramdisk_modules/modules.load))
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := \
+    $(strip $(shell cat $(DEVICE_PATH)/prebuilt/vendor_ramdisk_modules/modules.load.recovery))
+
 # -------------------------------------------------
 # Filesystems
 # -------------------------------------------------
