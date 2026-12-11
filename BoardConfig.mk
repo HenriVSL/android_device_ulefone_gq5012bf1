@@ -242,6 +242,21 @@ BOARD_MAIN_PARTITION_LIST := \
     odm_dlkm
 BOARD_BUILD_SUPER_IMAGE_BY_DEFAULT := true
 
+# Ship the stock vendor, vendor_dlkm and odm_dlkm images unchanged instead of
+# building them. A rebuilt vendor drops the MediaTek vendor SELinux policy (stock
+# vendor_sepolicy.cil has ~4700 MediaTek rules, the rebuilt one 9) and 369 stock
+# files, so it must never reach a device; with these prebuilts the OTA zip and
+# super.img cannot contain one. tools/extract-factory-images.sh creates the
+# images (stock GQ5012BF1_EEA_V20, slot a) in the gitignored
+# vendor/ulefone/gq5012bf1/factory/.
+BOARD_PREBUILT_VENDORIMAGE := vendor/ulefone/gq5012bf1/factory/vendor.img
+BOARD_PREBUILT_VENDOR_DLKMIMAGE := vendor/ulefone/gq5012bf1/factory/vendor_dlkm.img
+BOARD_PREBUILT_ODM_DLKMIMAGE := vendor/ulefone/gq5012bf1/factory/odm_dlkm.img
+# system_dlkm too: it carries the 64 stock GKI modules (rfkill, zram, ...). The
+# tree installs none, so a built system_dlkm is empty, and without rfkill.ko
+# cfg80211 and the WiFi driver (wlan_drv_gen4m_6878) fail to load.
+BOARD_PREBUILT_SYSTEM_DLKMIMAGE := vendor/ulefone/gq5012bf1/factory/system_dlkm.img
+
 # Preserve the stock vbmeta split exactly as recorded from the live slot-B
 # vbmeta images: dtbo, init_boot, vendor_boot, odm_dlkm, product, system_dlkm,
 # system_ext and vendor_dlkm are descriptors in the root vbmeta; system is the
