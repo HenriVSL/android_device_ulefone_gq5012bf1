@@ -1,0 +1,4 @@
+# ro.lieppos.camera.drop_high_speed_video_sizes: set by init from
+# /system_ext/etc/build.prop, read by cameraserver (patches/frameworks_av).
+system_internal_prop(lieppos_camera_hfps_prop)
+get_prop(cameraserver, lieppos_camera_hfps_prop)

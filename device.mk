@@ -82,8 +82,10 @@ PRODUCT_PACKAGES += \
 # 120 fps) on camera 0 but has no sensor mode for it and aborts when such a
 # session is configured. cameraserver drops these entries
 # (patches/frameworks_av/0001), so the framework rejects such sessions instead.
-PRODUCT_VENDOR_PROPERTIES += \
-    ro.vendor.camera.drop_high_speed_video_sizes=0:3840x2160
+# The vendor partition is the unmodified stock image (BoardConfig.mk), so the
+# property lives in system_ext with a system_ext SELinux label.
+PRODUCT_SYSTEM_EXT_PROPERTIES += \
+    ro.lieppos.camera.drop_high_speed_video_sizes=0:3840x2160
 
 # DRM
 PRODUCT_PACKAGES += \

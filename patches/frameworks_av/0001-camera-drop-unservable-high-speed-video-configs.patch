@@ -1,5 +1,5 @@
 diff --git a/services/camera/libcameraservice/common/CameraProviderManager.cpp b/services/camera/libcameraservice/common/CameraProviderManager.cpp
-index cfa8e6d8df..bcbedfdb68 100644
+index cfa8e6d..ba3f78d 100644
 --- a/services/camera/libcameraservice/common/CameraProviderManager.cpp
 +++ b/services/camera/libcameraservice/common/CameraProviderManager.cpp
 @@ -45,6 +45,8 @@
@@ -11,18 +11,22 @@ index cfa8e6d8df..bcbedfdb68 100644
  #include <android-base/logging.h>
  #include <android/content/res/CameraCompatibilityInfo.h>
  #include <cutils/properties.h>
-@@ -1728,6 +1730,76 @@ status_t CameraProviderManager::ProviderInfo::DeviceInfo3::addDynamicDepthTags(
+@@ -1728,6 +1730,80 @@ status_t CameraProviderManager::ProviderInfo::DeviceInfo3::addDynamicDepthTags(
      return OK;
  }
  
 +// Some HALs advertise constrained high-speed video sizes they cannot serve and
 +// abort when such a session is configured (e.g. MediaTek MT6878: 3840x2160 at
 +// 120 fps has no sensor mode). The device lists them in
-+//   ro.vendor.camera.drop_high_speed_video_sizes=<cameraId>:<W>x<H>[,...]
++//   ro.lieppos.camera.drop_high_speed_video_sizes=<cameraId>:<W>x<H>[,...]
++// (system_ext; ro.vendor.camera.drop_high_speed_video_sizes on a built vendor)
 +// and they are removed here, so the framework rejects such sessions instead.
 +status_t CameraProviderManager::ProviderInfo::DeviceInfo3::removeUnservableHighSpeedVideoConfigs() {
-+    const std::string list =
-+            base::GetProperty("ro.vendor.camera.drop_high_speed_video_sizes", "");
++    std::string list =
++            base::GetProperty("ro.lieppos.camera.drop_high_speed_video_sizes", "");
++    if (list.empty()) {
++        list = base::GetProperty("ro.vendor.camera.drop_high_speed_video_sizes", "");
++    }
 +    if (list.empty()) return OK;
 +
 +    std::vector<std::pair<int32_t, int32_t>> drop;
@@ -89,7 +93,7 @@ index cfa8e6d8df..bcbedfdb68 100644
      status_t res = OK;
      auto& c = mCameraCharacteristics;
 diff --git a/services/camera/libcameraservice/common/CameraProviderManager.h b/services/camera/libcameraservice/common/CameraProviderManager.h
-index 6af6c6fe26..cf74b0b97d 100644
+index 6af6c6f..cf74b0b 100644
 --- a/services/camera/libcameraservice/common/CameraProviderManager.h
 +++ b/services/camera/libcameraservice/common/CameraProviderManager.h
 @@ -782,6 +782,7 @@ private:
@@ -101,7 +105,7 @@ index 6af6c6fe26..cf74b0b97d 100644
              status_t deriveHeicTags(bool maxResolution = false);
              status_t deriveJpegRTags(bool maxResolution = false);
 diff --git a/services/camera/libcameraservice/common/aidl/AidlProviderInfo.cpp b/services/camera/libcameraservice/common/aidl/AidlProviderInfo.cpp
-index 4c19ccf20e..63eb767366 100644
+index 4c19ccf..63eb767 100644
 --- a/services/camera/libcameraservice/common/aidl/AidlProviderInfo.cpp
 +++ b/services/camera/libcameraservice/common/aidl/AidlProviderInfo.cpp
 @@ -592,6 +592,11 @@ AidlProviderInfo::AidlDeviceInfo3::AidlDeviceInfo3(
@@ -117,7 +121,7 @@ index 4c19ccf20e..63eb767366 100644
      auto stat = addDynamicDepthTags();
      if (OK != stat) {
 diff --git a/services/camera/libcameraservice/common/hidl/HidlProviderInfo.cpp b/services/camera/libcameraservice/common/hidl/HidlProviderInfo.cpp
-index 790c580154..6fb9517609 100644
+index 790c580..6fb9517 100644
 --- a/services/camera/libcameraservice/common/hidl/HidlProviderInfo.cpp
 +++ b/services/camera/libcameraservice/common/hidl/HidlProviderInfo.cpp
 @@ -628,6 +628,11 @@ HidlProviderInfo::HidlDeviceInfo3::HidlDeviceInfo3(

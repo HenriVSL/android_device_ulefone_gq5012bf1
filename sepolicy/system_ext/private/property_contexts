@@ -1,2 +1,5 @@
 # LiepposEnergyConsumers: driver energy counters for Settings > Battery usage.
 ro.lieppos.power.energy_consumers u:object_r:system_prop:s0 exact string
+# cameraserver: high-speed video sizes the stock camera HAL advertises but
+# cannot serve (patches/frameworks_av, device.mk).
+ro.lieppos.camera.drop_high_speed_video_sizes u:object_r:lieppos_camera_hfps_prop:s0 exact string
