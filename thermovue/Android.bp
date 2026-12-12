@@ -9,14 +9,30 @@
 // dropped. Re-signed with the platform key -> platform_app domain, which the
 // stock vendor policy allows to drive both nodes.
 //
+// Seven of the arm64 JNI libraries only work when the APK's signer is on a
+// built-in SHA-1 allowlist (stock Ulefone key, AOSP test key, ...). With
+// release keys the colour mapping and the MNN model then refuse to start
+// and the app shows no thermal image, so patch_sigcheck.py turns that check
+// into a pass for any signer (and fails the build if the code differs).
+//
+
+python_binary_host {
+    name: "thermovue_patch_sigcheck",
+    main: "patch_sigcheck.py",
+    srcs: ["patch_sigcheck.py"],
+}
 
 genrule {
     name: "ThermoVue-arm64-apk",
     srcs: ["//vendor/ulefone/gq5012bf1:M170infisens-apk"],
     out: ["ThermoVue-arm64.apk"],
-    tools: ["zip2zip"],
-    cmd: "$(location zip2zip) -i $(in) -o $(out) " +
-        "-x 'lib/armeabi-v7a/*' -x 'META-INF/*.SF' -x 'META-INF/*.RSA' -x 'META-INF/*.MF'",
+    tools: [
+        "thermovue_patch_sigcheck",
+        "zip2zip",
+    ],
+    cmd: "$(location zip2zip) -i $(in) -o $(genDir)/stripped.apk " +
+        "-x 'lib/armeabi-v7a/*' -x 'META-INF/*.SF' -x 'META-INF/*.RSA' -x 'META-INF/*.MF' && " +
+        "$(location thermovue_patch_sigcheck) $(genDir)/stripped.apk $(out)",
 }
 
 android_app_import {

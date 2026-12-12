@@ -455,6 +455,11 @@ Checklist before any public release:
      left the first release-key build stuck on the boot animation with no
      USB. To spot such leftovers, list every APK whose signer is the AOSP
      `platform` or `testkey` certificate.
+   - Some apps check their own signer. ThermoVue's JNI libraries only run
+     when the APK's certificate is on a built-in allowlist that includes the
+     AOSP test key, so test-key builds hid the problem. With release keys the
+     camera streamed but no thermal image appeared.
+     `thermovue/patch_sigcheck.py` now disables that check at build time.
    - LineageOS sets `ro.debuggable=0` on userdebug builds, so after a wipe
      USB (adb included) only appears once Android's system services run.
 2. `userdebug`, as official LineageOS builds are; rooted debugging stays off
