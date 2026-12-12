@@ -371,6 +371,36 @@ recovery.
 Stock recovery (inside the stock `vendor_boot`) works with the LieppOS super
 (verified with the key combo).
 
+**OrangeFox (optional, verified 2026-12-13).** OrangeFox from
+[LieppOS/OrangeFox-Ulefone-GQ5012BF1](https://github.com/LieppOS/OrangeFox-Ulefone-GQ5012BF1)
+works with LieppOS 24.0. It boots, touch works, SELinux is enforcing, adb
+works, and it decrypts Android 17 FBE with the PIN. Do not flash its release
+image as is. Build36 was packaged on a V15 `vendor_boot`, so its PLATFORM
+ramdisk holds V15 first-stage modules (kernel 6.1.115-g945dff7bc1bf), not the
+V20 ones that match the stock `vendor_dlkm`. Put its recovery ramdisk into the
+phone's own stock `vendor_boot` instead:
+
+```bash
+device/ulefone/gq5012bf1/tools/make-orangefox-vendor-boot.sh \
+    <stock vendor_boot_a.bin> <vendor_boot_a-orangefox.img> vendor_boot_a-fox.img
+adb reboot bootloader                      # bootloader fastboot, not fastbootd
+fastboot flash vendor_boot_a vendor_boot_a-fox.img
+fastboot reboot                            # check that Android boots first
+adb reboot recovery                        # one-shot
+```
+
+The script:
+
+- keeps the stock header, DTB and PLATFORM ramdisk byte-identical, so normal
+  boot is unchanged;
+- refuses a stock image that does not match `factory/`;
+- swaps OrangeFox's FocalTech touch module for the V20 one from
+  `factory/vendor_dlkm.img`;
+- adds the stock-style AVB footer.
+
+To undo it, flash the stock `vendor_boot_a` back. The A15 `init_boot` must
+stay (§7.3).
+
 **When testing a recovery you are not sure about, enter it only with
 `adb reboot recovery`.** That reboot reason is one-shot.
 `fastboot reboot recovery` writes a persistent boot-recovery command into

@@ -169,6 +169,9 @@ yet:
 - First data wipe from fastboot: use the tree-built `fastboot -w` (with
   `out/host/linux-x86/bin` first in `PATH`; distro `make_f2fs` fails), then
   `fastboot erase metadata` (the bootloader reports no size for it).
+- OrangeFox recovery works with this super (verified 2026-12-13, Android 17
+  FBE decryption included) when its recovery ramdisk is put into the stock
+  V20 `vendor_boot`: `tools/make-orangefox-vendor-boot.sh`, BUILDING.md §7.4.
 - Enter recovery for tests only with `adb reboot recovery` (one-shot).
   `fastboot reboot recovery` writes a persistent boot-recovery command into
   `misc`; with a broken recovery the device then only comes back via BROM
