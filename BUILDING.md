@@ -232,6 +232,12 @@ device/ulefone/gq5012bf1/tools/apply-patches.sh     # device patches/
 - `device patches/frameworks_base/0001–0003` are identical to vendor_lieppos
   `lineage-24/platform_frameworks_base` 0006, 0007 and 0005. Whichever script
   runs second reports them as already applied.
+- `device patches/frameworks_base/0004` is device-only. The stock vendor
+  declares the physical Microarray fingerprint HAL as `IFingerprint/virtual`.
+  Android 17 reserves that name for its own test HAL and redirects every
+  `virtual` lookup to `IVirtualHal`, so the real sensor never appears. The
+  patch keeps the redirect only when the instance is not declared in VINTF,
+  which is the case for AOSP's test HAL.
 - `lieppos-prepare.sh personal|semi` also downloads and verifies the pinned
   microG and Aurora prebuilts. `gapps` checks that `vendor/gapps` is synced
   with its LFS objects. `vanilla` needs nothing from the network.

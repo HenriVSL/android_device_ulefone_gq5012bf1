@@ -12,6 +12,8 @@
 # else stops the script. patches/frameworks_base/0001-0003 are identical to
 # vendor/lieppos patches/lineage-24/platform_frameworks_base 0006, 0007 and
 # 0005, so after lieppos-prepare.sh they report as already applied.
+# 0004 (fingerprint: use the vendor's declared IFingerprint/virtual HAL) is
+# device-only.
 #
 set -euo pipefail
 

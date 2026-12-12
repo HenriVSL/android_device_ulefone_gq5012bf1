@@ -1,0 +1,37 @@
+--- a/core/java/android/hardware/fingerprint/FingerprintSensorConfigurations.java
++++ b/core/java/android/hardware/fingerprint/FingerprintSensorConfigurations.java
+@@ -172,7 +172,8 @@ public class FingerprintSensorConfigurations implements Parcelable {
+      * @return real fqName
+      */
+     public static String remapFqName(String fqName) {
+-        if (!fqName.contains(IFingerprint.DESCRIPTOR + "/virtual")) {
++        if (!fqName.contains(IFingerprint.DESCRIPTOR + "/virtual")
++                || isDeclaredVendorVirtualHal(fqName)) {
+             return fqName;  //no remap needed for real hardware HAL
+         } else {
+             //new Vhal instance name
+@@ -180,12 +181,23 @@ public class FingerprintSensorConfigurations implements Parcelable {
+         }
+     }
+ 
++    /**
++     * The AOSP virtual HAL serves IVirtualHal/virtual and is not declared in any VINTF
++     * manifest. Some vendors (Ulefone GQ5012BF1, Android 15 stock) ship their physical HAL
++     * declared as IFingerprint/virtual; such a declared instance is a real sensor and must
++     * not be redirected to the virtual HAL.
++     */
++    private static boolean isDeclaredVendorVirtualHal(String fqName) {
++        return fqName.equals(IFingerprint.DESCRIPTOR + "/virtual")
++                && ServiceManager.isDeclared(fqName);
++    }
++
+     /**
+      * @param fqName aidl interface instance name
+      * @return aidl interface
+      */
+     public static IFingerprint getIFingerprint(String fqName) {
+-        if (fqName.contains("virtual")) {
++        if (fqName.contains("virtual") && !isDeclaredVendorVirtualHal(fqName)) {
+             String fqNameMapped = remapFqName(fqName);
+             Slog.i(TAG, "getIFingerprint fqName is mapped: " + fqName + "->" + fqNameMapped);
+             try {

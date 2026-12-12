@@ -197,7 +197,12 @@ PRODUCT_PRODUCT_PROPERTIES += \
 PRODUCT_PRODUCT_PROPERTIES += \
     log.tag.mtk_storageproxyd=SILENT
 
-# Physical Microarray fingerprint HAL. The OEM adapter is selected by the
+# Physical Microarray fingerprint HAL. With the stock vendor image (the only
+# deployed one) the stock rc and manifest publish it as IFingerprint/virtual,
+# started on demand; patches/frameworks_base/0004 keeps Android 17 from
+# redirecting that declared instance to its virtual test HAL. The files below
+# only take effect in a vendor image built from this tree.
+# The OEM adapter is selected by the
 # proprietary manifest; its /default extraction fixup and device VINTF must
 # remain aligned with this source-owned, TrustKernel-readiness-started rc.
 # proprietary-files.txt installs the matched helpers/V3 NDK chain in a private
