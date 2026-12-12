@@ -17,7 +17,7 @@ which this AOSP system does not ship on the boot classpath. The vendor makefile'
 
 | Piece | Where | Why |
 |---|---|---|
-| `prebuilt/ImsService.apk` | `/system_ext/priv-app` | community unified MediaTek ImsService (needs only AOSP telephony) + `classes2.dex` with a no-op `TelephonyMetrics` (class removed in Android 17; it was the only unresolved class). Platform-signed (shared uid `android.uid.phone`). Rebuild: `stub/build-imsservice.sh` |
+| `prebuilt/ImsService.apk` | `/system_ext/priv-app` | community unified MediaTek ImsService (needs only AOSP telephony) + `classes2.dex` with a no-op `TelephonyMetrics` (class removed in Android 17; it was the only unresolved class). Shares uid `android.uid.phone`, so the build re-signs it with its own platform key (`certificate: "platform"`); the script's test-key signature is only a placeholder. Rebuild: `stub/build-imsservice.sh` |
 | `permissions/privapp-permissions-com.mediatek.ims.xml` | `/system_ext/etc/permissions` | 7 signature\|privileged permissions it requests |
 | `../sepolicy/system_ext/private/service_contexts` | | `imsa mtkIms GbaService mwis wfo` -> `radio_service` (same as stock). Without `mwis` the service dies with "SELinux denied for service" |
 | `overlays/framework` | `config_device_volte_available=true` | |

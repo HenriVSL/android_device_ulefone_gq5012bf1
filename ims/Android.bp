@@ -12,10 +12,10 @@
 android_app_import {
     name: "MtkImsServiceGq5012bf1",
     apk: "prebuilt/ImsService.apk",
-    presigned: true,
-    // Already platform-signed (v2), zip-aligned, dex stored uncompressed by
-    // stub/build-imsservice.sh; the build must not repack it.
-    preprocessed: true,
+    // Shares android.uid.phone with TeleService, so it must carry the build's
+    // own platform key: release-key builds re-sign it here. The prebuilt's
+    // AOSP test-key signature (stub/build-imsservice.sh) would not match.
+    certificate: "platform",
     privileged: true,
     system_ext_specific: true,
     dex_preopt: {

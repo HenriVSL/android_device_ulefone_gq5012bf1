@@ -31,7 +31,7 @@ Last full run: 2026-12-11. The source state is the four `HenriVSL/*` repositorie
 | Checksums of everything not in Git | `tools/proprietary-payload.sha256`, `tools/factory-images.sha256` | yes | used to verify §4 |
 | Platform patches (frameworks/base, av, native, Aperture, Launcher3, Settings, Nfc) | `vendor/lieppos/patches/lineage-24/`, `patches/` | yes, as patch files | applied by two scripts (§5) |
 | Kernel | `prebuilt/kernel` (stock Ulefone GKI 6.1.115-android14-11) | yes | no kernel source needed |
-| Signing keys | — | no | builds use the public AOSP test-keys (see §9) |
+| Signing keys (private) | `vendor/lineage-priv/keys` | **no, never** | generated once with LineageOS's template (§9); without them builds use the public AOSP test-keys |
 | The phone's boot chain (`boot`, `init_boot`, `vendor_boot`, `dtbo`, `vbmeta*`) | on the phone | no | **left as is on the phone** (§7) |
 
 Everything missing from Git comes from **one stock firmware: GQ5012BF1_EEA_V20**
@@ -430,12 +430,35 @@ first).**
 
 Checklist before any public release:
 
-1. **Sign with private release keys.** Builds currently use the public AOSP
-   test-keys, so anyone can sign a package the phone would accept.
-   - LineageOS documents `sign_target_files_apks` and
-     `ota_from_target_files` for this.
-   - Switching keys later forces users to wipe data.
-2. Decide `user` vs `userdebug`. Every test so far ran `userdebug`.
+1. **Sign with private release keys** (set up 2026-12-12). LineageOS's
+   inline-signing template generates every key, APEX keys included, and the
+   build then signs with them automatically (`ro.build.tags=release-keys`):
+
+   ```bash
+   mkdir -p vendor/lineage-priv
+   cp -r lineage/scripts/lineage-priv-template vendor/lineage-priv/keys
+   (cd vendor/lineage-priv/keys && ./keys.sh)   # exit status 1 from make_key's trailing wait is harmless
+   ```
+
+   - `vendor/lineage-priv/keys` holds unencrypted private keys. Never commit
+     or publish it; keep an offline backup. Losing the keys, or changing them,
+     forces every user to wipe data on the next update.
+   - Verify a build with `vendor/lineage-priv/keys/check_keys.py $OUT`.
+     A few prebuilts, such as the CTS shim APEX and Google's apps, keep
+     their own signatures.
+   - Moving a phone from a test-keys build to a release-keys build needs the
+     wipe from §7.2.
+   - Pre-signed prebuilt APKs keep whatever key they were signed with. Any
+     app that shares a user ID with platform apps must be re-signed by the
+     build (`certificate: "platform"`), never `presigned`. On 2026-12-12 the
+     IMS app (shared `android.uid.phone`), still signed with the AOSP test key,
+     left the first release-key build stuck on the boot animation with no
+     USB. To spot such leftovers, list every APK whose signer is the AOSP
+     `platform` or `testkey` certificate.
+   - LineageOS sets `ro.debuggable=0` on userdebug builds, so after a wipe
+     USB (adb included) only appears once Android's system services run.
+2. `userdebug`, as official LineageOS builds are; rooted debugging stays off
+   until enabled in Developer options.
 3. State the requirements on the download page:
    - stock GQ5012BF1_EEA_V20 firmware;
    - unlocked bootloader;
