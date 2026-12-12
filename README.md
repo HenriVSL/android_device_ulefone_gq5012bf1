@@ -26,7 +26,7 @@ flashing, rescue and release notes. Short version, with the blobs and
 
 ```bash
 source build/envsetup.sh
-export LIEPPOS_FLAVOR=vanilla   # or personal / semi (vendor/lieppos)
+export LIEPPOS_FLAVOR=vanilla   # or gapps / personal / semi (vendor/lieppos)
 lunch lineage_gq5012bf1 cp2a userdebug
 mka bacon
 ```

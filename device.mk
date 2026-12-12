@@ -186,6 +186,17 @@ PRODUCT_PACKAGES += \
 PRODUCT_PRODUCT_PROPERTIES += \
     persist.vendor.mtk_dynamic_ims_switch=0
 
+# Silence mtk_storageproxyd. The stock vendor sets both
+# ro.vendor.mtk_trustonic_tee_support and ..._trustkernel_tee_support, but the
+# kernel only has the TrustKernel TEE (teed, vendor.trustkernel.fs.state=ready).
+# The proxy's Trustonic netlink family never appears, so it retries forever and
+# logs about 5,000 harmless error lines an hour, pushing everything else out of
+# the log buffer. Not stopped: it is a stock vendor service that may also serve
+# the Trusty path (/dev/trusty-ipc-dev0).
+# liblog drops the tag; `setprop log.tag.mtk_storageproxyd V` brings it back.
+PRODUCT_PRODUCT_PROPERTIES += \
+    log.tag.mtk_storageproxyd=SILENT
+
 # Physical Microarray fingerprint HAL. The OEM adapter is selected by the
 # proprietary manifest; its /default extraction fixup and device VINTF must
 # remain aligned with this source-owned, TrustKernel-readiness-started rc.
