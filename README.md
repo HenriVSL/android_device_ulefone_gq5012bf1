@@ -171,7 +171,9 @@ yet:
   `fastboot erase metadata` (the bootloader reports no size for it).
 - OrangeFox recovery works with this super (verified 2026-12-13, Android 17
   FBE decryption included) when its recovery ramdisk is put into the stock
-  V20 `vendor_boot`: `tools/make-orangefox-vendor-boot.sh`, BUILDING.md §7.4.
+  V20 `vendor_boot`: release Build36-V20 in
+  [HenriVSL/OrangeFox-Ulefone-GQ5012BF1](https://github.com/HenriVSL/OrangeFox-Ulefone-GQ5012BF1/releases),
+  or `tools/make-orangefox-vendor-boot.sh` (BUILDING.md §7.4).
 - Enter recovery for tests only with `adb reboot recovery` (one-shot).
   `fastboot reboot recovery` writes a persistent boot-recovery command into
   `misc`; with a broken recovery the device then only comes back via BROM

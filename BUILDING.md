@@ -377,8 +377,12 @@ works with LieppOS 24.0. It boots, touch works, SELinux is enforcing, adb
 works, and it decrypts Android 17 FBE with the PIN. Do not flash its release
 image as is. Build36 was packaged on a V15 `vendor_boot`, so its PLATFORM
 ramdisk holds V15 first-stage modules (kernel 6.1.115-g945dff7bc1bf), not the
-V20 ones that match the stock `vendor_dlkm`. Put its recovery ramdisk into the
-phone's own stock `vendor_boot` instead:
+V20 ones that match the stock `vendor_dlkm`.
+
+Use the ready V20 image instead:
+[HenriVSL/OrangeFox-Ulefone-GQ5012BF1 release Build36-V20](https://github.com/HenriVSL/OrangeFox-Ulefone-GQ5012BF1/releases/tag/Build36-V20)
+(sha256 `a3811026…e3`). Or build the same image yourself by putting Build36's
+recovery ramdisk into the phone's own stock `vendor_boot`:
 
 ```bash
 device/ulefone/gq5012bf1/tools/make-orangefox-vendor-boot.sh \
