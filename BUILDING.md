@@ -327,6 +327,11 @@ fixed.
   Plain stock `init_boot` should behave the same, since KernelSU only adds a
   loader in front of the stock init (expected).
 - **A full mtkclient backup** (§3). It is the only way back from a bad flash.
+- **Stock firmware V20 everywhere outside `super`** (§7.5). Check it with
+  `adb shell getprop ro.vendor.build.id`, which must print
+  `GQ5012BF1_EEA_V20`. The `super` image carries the V20 vendor partitions.
+  The first-stage kernel modules in `vendor_boot` and the firmware the vendor
+  drivers load (Wi-Fi/BT/GNSS, modem, TEE, ...) must be V20 too.
 
 ### 7.2 Procedure (verified 2026-12-11)
 
@@ -410,6 +415,49 @@ stay (§7.3).
 `fastboot reboot recovery` writes a persistent boot-recovery command into
 `misc`. With a broken recovery the phone then never boots Android again
 until `misc` is restored over BROM (§8).
+
+### 7.5 Stock V20 firmware pack (for phones on another stock version)
+
+`tools/make-stock-firmware-pack.py` builds, from a dump of a phone whose slot A
+runs stock V20, a pack of every partition outside `super` that changes
+between stock versions. These are the firmware partitions (`lk`, `tee`, `gz`,
+`scp`, `sspm`, `mcupm`, `dpm`, `spmfw`, `gpueb`, `vcp`, `ccu`, `apusys`,
+`pi_img`, `modem`, `connsys_bt/gnss/wifi`, `logo`, `mcf_ota`) and the boot
+chain (`boot`, `init_boot`, `vendor_boot`, `dtbo`, `vbmeta*`). Preloader is
+not included (not in the dump, and not needed to match).
+
+```bash
+device/ulefone/gq5012bf1/tools/make-stock-firmware-pack.py ~/ulefone-armor29-dump/full out-pack/
+```
+
+The tool proves every image is Ulefone's unmodified original:
+
+- AVB digests for the boot chain, and vbmeta signatures (vbmeta's flags reset
+  to 0);
+- MediaTek certificate hashes for each signed sub-image of the firmware
+  partitions. The certificates carry no SoC binding, so the images are the
+  same on every phone. The only unsigned sections are the modem's log-filter
+  and debug metadata.
+
+A KernelSU-patched `init_boot` is restored to stock: that rebuild was checked
+byte for byte against the stock V15 package and against V20's signed digest.
+The result must equal `tools/stock-firmware-v20.sha256`, so any V20 phone's
+dump gives the same pack. Device-unique partitions are never read.
+
+In the pack, `flash-stock-firmware-v20.sh` (bootloader fastboot) does the
+following:
+
+- checks the files, that the bootloader is unlocked, and that each target
+  partition exists and is large enough;
+- asks for confirmation;
+- flashes slot A, with vbmeta's verification disabled;
+- sets slot A active.
+
+Then flash `super` as in §7.2. Use it only on phones on V20 or **older**
+stock: a newer stock version may raise MediaTek's anti-rollback level.
+
+**Status:** the images are verified. The flash script has not yet been run on
+hardware.
 
 ## 8. Rescue
 
