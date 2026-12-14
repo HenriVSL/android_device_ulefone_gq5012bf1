@@ -15,4 +15,8 @@
     <string name="config_mainBuiltInDisplayCutoutRectApproximation" translatable="false">M -25,0 L -25,110 L 25,110 L 25,0 Z</string>
     <bool name="config_fillMainBuiltInDisplayCutout">false</bool>
 
+    <!-- The stock vendor FrameworkResOverlay points doze at Ulefone's own
+         com.yft.aod.YftDreamService, which our SystemUI does not have, so
+         always-on display never starts. Use SystemUI's doze service. -->
+    <string name="config_dozeComponent" translatable="false">com.android.systemui/com.android.systemui.doze.DozeService</string>
 </resources>
