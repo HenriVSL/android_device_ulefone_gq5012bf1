@@ -14,6 +14,9 @@
 # 0005, so after lieppos-prepare.sh they report as already applied.
 # 0004 (fingerprint: use the vendor's declared IFingerprint/virtual HAL) is
 # device-only.
+# If LIEPPOS_PATCH_OVERRIDES is set and holds gq5012bf1/<project>/<same name>,
+# that file is used instead (for trees whose sources differ, e.g. the
+# Infinity X variant in HenriVSL/lieppos-infx).
 #
 set -euo pipefail
 
@@ -26,6 +29,11 @@ for dir in "$PATCHES"/*/; do
     [ -d "$TOP/$project" ] || { echo "patch target $project missing" >&2; exit 1; }
     for p in "$dir"*.patch; do
         [ -f "$p" ] || continue
+        ov="${LIEPPOS_PATCH_OVERRIDES:-}/gq5012bf1/$(basename "$dir")/$(basename "$p")"
+        if [ -n "${LIEPPOS_PATCH_OVERRIDES:-}" ] && [ -f "$ov" ]; then
+            echo "patch    override $project: $(basename "$p")"
+            p=$ov
+        fi
         if git -C "$TOP/$project" apply --check -R "$p" 2>/dev/null; then
             echo "patch    applied  $project: $(basename "$p")"
         elif git -C "$TOP/$project" apply --check "$p" 2>/dev/null; then
