@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The AMOLED panel supports the doze display state. Without this,
+         SystemUI keeps the display in STATE_ON during always-on display:
+         full panel power, and the SoC never suspends. -->
+    <bool name="doze_display_state_supported">true</bool>
+</resources>

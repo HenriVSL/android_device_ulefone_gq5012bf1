@@ -1,0 +1,8 @@
+//
+// SystemUI overlay for Ulefone GQ5012BF1.
+//
+
+runtime_resource_overlay {
+    name: "SystemUIOverlayGq5012bf1",
+    product_specific: true,
+}

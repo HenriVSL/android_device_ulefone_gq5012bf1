@@ -98,6 +98,7 @@ PRODUCT_PACKAGES += \
 # Front RGB notification/battery LED (AW2013 via the MediaTek lights HAL)
 PRODUCT_PACKAGES += \
     FrameworksResOverlayGq5012bf1 \
+    SystemUIOverlayGq5012bf1 \
     LineageSdkOverlayGq5012bf1
 
 # Keep the full refresh range (up to 120 Hz) in battery saver. Needs
