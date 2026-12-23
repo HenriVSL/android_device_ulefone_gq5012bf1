@@ -12,7 +12,9 @@
 # else stops the script. patches/frameworks_base/0001-0003 are identical to
 # vendor/lieppos patches/lineage-24/platform_frameworks_base 0006, 0007 and
 # 0005, so after lieppos-prepare.sh they report as already applied.
-# 0004 (fingerprint: use the vendor's declared IFingerprint/virtual HAL) is
+# 0004 (fingerprint: use the vendor's declared IFingerprint/virtual HAL) and
+# 0005 (AppProfiler: undo Infinity X's CPU-monitor change; already applied on
+# plain LineageOS, whose values it restores) are
 # device-only.
 # If LIEPPOS_PATCH_OVERRIDES is set and holds gq5012bf1/<project>/<same name>,
 # that file is used instead (for trees whose sources differ, e.g. the
