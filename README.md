@@ -64,6 +64,7 @@ the gitignored `vendor/ulefone/gq5012bf1/factory/`. Create it from a stock dump
 ```bash
 m lpunpack unpack_bootimg
 device/ulefone/gq5012bf1/tools/extract-factory-images.sh <super.bin> <vendor_boot_a.bin>
+# (the work is done by device/lieppos/mediatek-common, settings in tools/factory.conf)
 ```
 
 The script checks the result against `tools/factory-images.sha256` (stock

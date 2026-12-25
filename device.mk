@@ -74,14 +74,16 @@ PRODUCT_PACKAGES += \
     android.hardware.camera.concurrent.prebuilt.xml
 
 # Aperture: 720p/1080p60 on the main camera through MediaTek HFPS (overlay plus
-# patches/packages_apps_Aperture/0001, which sets the hfpsMode vendor tag).
+# mediatek-common patches/camera/packages_apps_Aperture/0001, which sets the
+# hfpsMode vendor tag).
 PRODUCT_PACKAGES += \
     ApertureOverlayGq5012bf1
 
 # The stock HAL advertises 3840x2160 constrained high-speed video (60-120 and
 # 120 fps) on camera 0 but has no sensor mode for it and aborts when such a
 # session is configured. cameraserver drops these entries
-# (patches/frameworks_av/0001), so the framework rejects such sessions instead.
+# (mediatek-common patches/camera/frameworks_av/0001), so the framework rejects
+# such sessions instead.
 # The vendor partition is the unmodified stock image (BoardConfig.mk), so the
 # property lives in system_ext with a system_ext SELinux label.
 PRODUCT_SYSTEM_EXT_PROPERTIES += \
@@ -102,13 +104,15 @@ PRODUCT_PACKAGES += \
     LineageSdkOverlayGq5012bf1
 
 # Keep the full refresh range (up to 120 Hz) in battery saver. Needs
-# patches/frameworks_base/0001 (AOSP otherwise always caps rendering at 60 Hz).
+# vendor/lieppos patches/lineage-24/platform_frameworks_base/0006 (AOSP otherwise always caps
+# rendering at 60 Hz).
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.lieppos.low_power_limits_refresh_rate=false
 
 # A status bar clock with seconds otherwise keeps the panel at 120 Hz: on this
 # multi-refresh-rate panel the status bar only casts NoVote, and "no layers with
-# votes" picks the maximum rate on every tick. Needs patches/frameworks_native/0001
+# votes" picks the maximum rate on every tick. Needs
+# vendor/lieppos patches/lineage-24/platform_frameworks_native/0001
 # (active NoVote-only layers keep the current mode). Verified live: static home
 # 60 Hz with seconds shown; touch, scrolling and app launches still 120 Hz.
 PRODUCT_SYSTEM_PROPERTIES += \
@@ -128,7 +132,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
     ro.surface_flinger.set_display_power_timer_ms=1000
 
 # ThermoVue may open the built-in thermal camera (InfiRay 3474:4321) without the
-# per-connection USB dialog (patches/frameworks_base/0002).
+# per-connection USB dialog (vendor/lieppos patches/lineage-24/platform_frameworks_base/0007).
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.lieppos.usb_device_allowlist=com.energy.tc2c:3474:4321
 
@@ -200,7 +204,8 @@ PRODUCT_PRODUCT_PROPERTIES += \
 
 # Physical Microarray fingerprint HAL. With the stock vendor image (the only
 # deployed one) the stock rc and manifest publish it as IFingerprint/virtual,
-# started on demand; patches/frameworks_base/0004 keeps Android 17 from
+# started on demand; vendor/lieppos patches/lineage-24/platform_frameworks_base/0008
+# keeps Android 17 from
 # redirecting that declared instance to its virtual test HAL. The files below
 # only take effect in a vendor image built from this tree.
 # The OEM adapter is selected by the
