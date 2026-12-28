@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Always-on display warning. On this phone the MediaTek display driver holds
+    a wakelock for as long as AOD is shown, so the CPU never suspends. Measured
+    2026-12-27/28 in standby: about 30 mA (1 %/h) with AOD, 6 mA (0.2 %/h)
+    without. All summaries are replaced because the Settings screen picks one
+    of them. The English variants need their own copy: Settings has its own
+    translations there (en-FI uses en-rGB), which win over a default overlay.
+-->
+<resources>
+    <string name="doze_always_on_summary">Uses about 5 times more standby battery on this phone, because the processor can\'t sleep while it\'s on</string>
+    <string name="doze_always_on_summary_short">Uses about 5 times more standby battery on this phone, because the processor can\'t sleep while it\'s on</string>
+    <string name="doze_always_on_summary_with_wallpaper">Show lock screen wallpaper when screen is off. Uses about 5 times more standby battery on this phone, because the processor can\'t sleep while it\'s on</string>
+    <string name="doze_always_on_summary_without_wallpaper">Hide lock screen wallpaper when screen is off. Uses about 5 times more standby battery on this phone, because the processor can\'t sleep while it\'s on</string>
+</resources>

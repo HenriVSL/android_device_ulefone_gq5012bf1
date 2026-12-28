@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- See values/strings.xml. -->
+<resources>
+    <string name="doze_always_on_summary">Uses about 5 times more standby battery on this phone, because the processor can\'t sleep while it\'s on</string>
+    <string name="doze_always_on_summary_short">Uses about 5 times more standby battery on this phone, because the processor can\'t sleep while it\'s on</string>
+    <string name="doze_always_on_summary_with_wallpaper">Show lock screen wallpaper when screen is off. Uses about 5 times more standby battery on this phone, because the processor can\'t sleep while it\'s on</string>
+    <string name="doze_always_on_summary_without_wallpaper">Hide lock screen wallpaper when screen is off. Uses about 5 times more standby battery on this phone, because the processor can\'t sleep while it\'s on</string>
+</resources>
